@@ -1,131 +1,132 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" data-theme="dark">
 <head>
-<title>Inventory</title>
-
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory - Inventory Management</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+<body>
 
-<body class="container mt-4">
+<nav class="top-nav">
+    <div class="nav-inner">
+        <a href="index.html" class="nav-brand">
+        </a>
+        <div class="nav-links">
+            <a href="index.html">Dashboard</a>
+            <a href="products.html">Products</a>
+            <a href="suppliers.html">Suppliers</a>
+            <a href="warehouses.html">Warehouses</a>
+            <a href="inventory.html" class="active">Inventory</a>
+            <a href="purchases.html">Purchases</a>
+            <a href="sales.html">Sales</a>
+        </div>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme">&#127769;</button>
+</nav>
 
-<h2>Add Inventory</h2>
+<div class="main-content">
+    <div class="page-body">
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">&#128230;</span> Inventory <span class="sub">track stock levels</span>
+            </div>
+        </div>
 
-<form id="inventoryForm">
+        <div class="form-card">
+            <h3>+ Add Inventory</h3>
+            <form id="inventoryForm">
+                <div class="form-grid three-col">
+                    <div class="form-group">
+                        <label>Product ID</label>
+                        <input type="number" id="productId" placeholder="Product ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Warehouse ID</label>
+                        <input type="number" id="warehouseId" placeholder="Warehouse ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="quantity" placeholder="0" required>
+                    </div>
+                </div>
+                <div style="margin-top:16px;">
+                    <button type="submit" class="btn btn-success">+ Add Inventory</button>
+                </div>
+            </form>
+        </div>
 
-<input type="number"
-       id="productId"
-       class="form-control mb-2"
-       placeholder="Product ID"
-       required>
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">&#128196;</span> Inventory List
+            </div>
+            <div class="data-card">
+                <table class="data-table">
+                    <thead>
+                        <tr><th>ID</th><th>Product</th><th>Warehouse</th><th>Quantity</th></tr>
+                    </thead>
+                    <tbody id="inventoryTable"></tbody>
+                </table>
+            </div>
+        </div>
 
-<input type="number"
-       id="warehouseId"
-       class="form-control mb-2"
-       placeholder="Warehouse ID"
-       required>
+        <div class="tech-stack">
+            <div class="tech-stack-title">&#128295; Tech Stack</div>
+            <div class="tech-stack-grid">
+                <span class="tech-badge"><span class="tech-icon java">J</span> Java</span>
+                <span class="tech-badge"><span class="tech-icon spring">S</span> Spring Boot</span>
+                <span class="tech-badge"><span class="tech-icon mysql">M</span> MySQL</span>
+                <span class="tech-badge"><span class="tech-icon maven">M</span> Maven</span>
+                <span class="tech-badge"><span class="tech-icon html">H</span> HTML5</span>
+                <span class="tech-badge"><span class="tech-icon css">C</span> CSS3</span>
+                <span class="tech-badge"><span class="tech-icon js">JS</span> JavaScript</span>
+            </div>
+        </div>
+    </div>
 
-<input type="number"
-       id="quantity"
-       class="form-control mb-2"
-       placeholder="Quantity"
-       required>
-
-<button class="btn btn-success">
-Add Inventory
-</button>
-
-</form>
-
-<hr>
-
-<h2>Inventory List</h2>
-
-<table class="table table-bordered">
-
-<thead>
-<tr>
-<th>ID</th>
-<th>Product</th>
-<th>Warehouse</th>
-<th>Quantity</th>
-</tr>
-</thead>
-
-<tbody id="inventoryTable"></tbody>
-
-</table>
+    <div class="main-footer">
+        <p>Made by <a href="https://github.com/tanmoytalukdar98/" target="_blank">Tanmoy Talukdar</a></p>
+    </div>
+</div>
 
 <script>
+    function toggleTheme() {
+        const html = document.documentElement;
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        document.querySelector('.theme-toggle').innerHTML = next === 'dark' ? '&#127769;' : '&#9728;';
+        localStorage.setItem('theme', next);
+    }
+    (function() {
+        const saved = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', saved);
+        document.querySelector('.theme-toggle').innerHTML = saved === 'dark' ? '&#127769;' : '&#9728;';
+    })();
 
-loadInventory();
+    loadInventory();
+    document.getElementById("inventoryForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        await fetch("/inventory", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                product: { productId: parseInt(document.getElementById("productId").value) },
+                warehouse: { warehouseId: parseInt(document.getElementById("warehouseId").value) },
+                quantity: parseInt(document.getElementById("quantity").value)
+            })
+        });
+        location.reload();
+    });
 
-document.getElementById("inventoryForm")
-.addEventListener("submit", async function(e){
-
-e.preventDefault();
-
-const inventory = {
-
-product:{
-productId:
-parseInt(document.getElementById("productId").value)
-},
-
-warehouse:{
-warehouseId:
-parseInt(document.getElementById("warehouseId").value)
-},
-
-quantity:
-parseInt(document.getElementById("quantity").value)
-
-};
-
-await fetch("/inventory",{
-
-method:"POST",
-
-headers:{
-"Content-Type":"application/json"
-},
-
-body:JSON.stringify(inventory)
-
-});
-
-location.reload();
-
-});
-
-async function loadInventory(){
-
-const response =
-await fetch("/inventory");
-
-const items =
-await response.json();
-
-let rows = "";
-
-items.forEach(i => {
-
-rows += `
-<tr>
-<td>${i.inventoryId}</td>
-<td>${i.product.productName}</td>
-<td>${i.warehouse.warehouseName}</td>
-<td>${i.quantity}</td>
-</tr>
-`;
-
-});
-
-document.getElementById("inventoryTable")
-.innerHTML = rows;
-
-}
-
+    async function loadInventory() {
+        const res = await fetch("/inventory");
+        const items = await res.json();
+        let rows = "";
+        items.forEach(i => {
+            rows += `<tr><td>${i.inventoryId}</td><td>${i.product.productName}</td><td>${i.warehouse.warehouseName}</td><td><span class="badge ${i.quantity < 10 ? 'badge-red' : 'badge-green'}">${i.quantity}</span></td></tr>`;
+        });
+        document.getElementById("inventoryTable").innerHTML = rows || '<tr><td colspan="4" class="empty-state">No inventory items yet</td></tr>';
+    }
 </script>
 
 </body>
